@@ -1,9 +1,10 @@
 // paint-observatory.js — Level 3: "The Observatory of Tiny Weather".
 // On a hill above the clouds, a little observatory keeps pet weather:
 // a rain cloud over one sprout, snow over one pine, sunshine over the
-// greenhouse. Twin B changes seven details (an aurora ribbon, a star
+// greenhouse. Twin B changes ten details (an aurora ribbon, a star
 // in the constellation, the telescope's aim, the owl's eyes, rain
-// turning to snow, a greenhouse bloom and the firefly jar).
+// turning to snow, a greenhouse bloom, the firefly jar, the moon's
+// horns, a tower window and one mushroom).
 
 import {
   seededRandom, verticalSky, glow, disc, ellipse, polygon, strokeLine,
@@ -20,7 +21,7 @@ export function paintObservatory(ctx, variant) {
   paintFarHills(ctx, rand);
   paintObservatoryDome(ctx, twin);
   paintGreenhouse(ctx, twin);
-  paintHillAndPath(ctx, rand);
+  paintHillAndPath(ctx, rand, twin);
   paintTinyWeather(ctx, twin, rand);
   paintOwlAndJar(ctx, twin, rand);
   finishPainting(ctx, rand, "rgba(4,6,30,0.36)");
@@ -35,7 +36,8 @@ function paintAuroraSky(ctx, rand, twin) {
   auroraRibbon(ctx, 40, 96, 560, 44, "#3fe0b0", 0.20, 17);
   auroraRibbon(ctx, 90, 128, 540, 84, "#57c8ff", 0.15, 14);
   if (!twin) auroraRibbon(ctx, 150, 66, 500, 30, "#b07aff", 0.22, 13);
-  crescentMoon(ctx, 74, 78, 24, "#ffeec2", false);
+  // The moon is a difference: horns pointing right in A, flipped in B.
+  crescentMoon(ctx, 74, 78, 24, "#ffeec2", twin);
   cloud(ctx, 150, 150, 0.62, "#2a3a72", 0.75);
   cloud(ctx, 470, 168, 0.55, "#243468", 0.7);
 }
@@ -122,7 +124,8 @@ function paintObservatoryDome(ctx, twin) {
   windowPane(ctx, cx - 58, 356, 15, 20, true);
   windowPane(ctx, cx + 44, 356, 15, 20, true);
   windowPane(ctx, cx - 58, 398, 15, 20, false);
-  windowPane(ctx, cx + 44, 398, 15, 20, true);
+  // One tower window is a difference: lit in A, dark in B.
+  windowPane(ctx, cx + 44, 398, 15, 20, !twin);
   // Ivy climbing the tower wall.
   ctx.strokeStyle = "#1f5e46";
   ctx.lineWidth = 3;
@@ -240,7 +243,7 @@ function paintGreenhouse(ctx, twin) {
   disc(ctx, x + w / 2 + 7, baseY - 22, 2.6, "#ffc95e");
 }
 
-function paintHillAndPath(ctx, rand) {
+function paintHillAndPath(ctx, rand, twin) {
   const hill = ctx.createLinearGradient(0, 420, 0, 540);
   hill.addColorStop(0, "#1f4a52");
   hill.addColorStop(0.5, "#173a46");
@@ -275,10 +278,11 @@ function paintHillAndPath(ctx, rand) {
     ctx.stroke();
     if (rand() > 0.82) disc(ctx, x + 4, y - 12, 2.6, ["#ff8ab0", "#ffc95e", "#c8a8ff"][i % 3]);
   }
-  for (const [x, y, s] of [[88, 500, 1], [108, 508, 0.7], [520, 496, 0.9]]) {
+  // The big mushroom is a difference: red cap in A, violet in B.
+  for (const [x, y, s] of [[88, 500, 1.25], [112, 510, 0.8], [520, 496, 0.95]]) {
     ctx.fillStyle = "#e8dcc4";
     ctx.fillRect(x - 3 * s, y - 8 * s, 6 * s, 9 * s);
-    ctx.fillStyle = "#d8544e";
+    ctx.fillStyle = twin && x === 88 ? "#9a5fd0" : "#d8544e";
     ctx.beginPath();
     ctx.arc(x, y - 8 * s, 10 * s, Math.PI, 0);
     ctx.closePath();

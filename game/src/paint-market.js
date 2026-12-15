@@ -1,8 +1,9 @@
 // paint-market.js — Level 2: "The Lantern Market".
 // A night market under strings of festoon lights: three stalls piled
 // with jars, fruit and lanterns, rooftops behind, a cat on the awning.
-// Twin B changes seven details (the moon, one lantern, a stall sign,
-// an awning stripe, a jar of fruit, a balloon and the cat's tail).
+// Twin B changes ten details (the moon, one lantern, a stall sign,
+// an awning stripe, a jar of fruit, a balloon, the cat's tail, the
+// top bowl, a bolt of cloth and the crate of pears).
 
 import {
   seededRandom, verticalSky, glow, disc, ellipse, polygon, strokeLine,
@@ -20,7 +21,7 @@ export function paintMarket(ctx, variant) {
   paintStall(ctx, { x: 30, w: 176, awning: ["#e8544e", "#f6ecd9"], name: "left" }, twin, rand);
   paintStall(ctx, { x: 222, w: 180, awning: ["#1f8a7d", "#f2e3c8"], name: "centre" }, twin, rand);
   paintStall(ctx, { x: 418, w: 156, awning: ["#7a4a9e", "#f2d8e8"], name: "right" }, twin, rand);
-  paintGround(ctx, rand);
+  paintGround(ctx, rand, twin);
   paintMarketDetails(ctx, twin, rand);
   finishPainting(ctx, rand, "rgba(6,4,28,0.34)");
 }
@@ -153,15 +154,21 @@ function paintGoods(ctx, stall, twin, rand) {
         ctx.stroke();
       }
     }
-    // Stacked bowls.
+    // Stacked bowls. The top bowl is a difference: coral in A,
+    // violet in B.
     for (let i = 0; i < 3; i++) {
-      ellipse(ctx, x + 142, counterY - 8 - i * 11, 20 - i * 2, 7, ["#2a9d8f", "#e8e3d8", "#e8544e"][i]);
+      const bowlColours = ["#2a9d8f", "#e8e3d8", twin ? "#9a5fd0" : "#e8544e"];
+      ellipse(ctx, x + 142, counterY - 8 - i * 11, 20 - i * 2, 7, bowlColours[i]);
+      ellipse(ctx, x + 142, counterY - 10 - i * 11, 15 - i * 2, 4.4, "rgba(255,255,255,0.35)");
     }
   } else {
-    // Bolts of cloth and a vase of paper flowers.
-    const cloth = ["#e8547a", "#2a9d8f", "#ffc95e", "#7a5ea8"];
+    // Bolts of cloth and a vase of paper flowers. One bolt is a
+    // difference: sea-green in A, pink in B.
+    const cloth = ["#e8547a", twin ? "#ff8ab0" : "#2a9d8f", "#ffc95e", "#7a5ea8"];
     for (let i = 0; i < 4; i++) {
       fillRoundRect(ctx, x + 24 + i * 17, counterY - 46 + (i % 2) * 6, 14, 46 - (i % 2) * 6, 4, cloth[i]);
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      ctx.fillRect(x + 27 + i * 17, counterY - 46 + (i % 2) * 6, 3.4, 46 - (i % 2) * 6);
     }
     polygon(ctx, [[x + 112, counterY], [x + 134, counterY], [x + 128, counterY - 30], [x + 118, counterY - 30]], "#3d6e9e");
     for (const [fx, fy, c] of [[-14, -52, "#ff8ab0"], [0, -62, "#ffc95e"], [14, -50, "#ff8a7a"], [-6, -42, "#c8a8ff"], [8, -40, "#7ae0c8"]]) {
@@ -204,7 +211,7 @@ function paintFruitPyramid(ctx, cx, baseY, colour) {
   ellipse(ctx, cx, baseY + 1, 38, 5, "#8a5f3a");
 }
 
-function paintGround(ctx, rand) {
+function paintGround(ctx, rand, twin) {
   const grad = ctx.createLinearGradient(0, 478, 0, 540);
   grad.addColorStop(0, "#33245e");
   grad.addColorStop(1, "#191038");
@@ -228,7 +235,9 @@ function paintGround(ctx, rand) {
   ellipse(ctx, 428, 502, 20, 15, "#a8885e");
   ellipse(ctx, 428, 488, 11, 6, "#bf9c6e");
   fillRoundRect(ctx, 36, 492, 30, 26, 3, "#7a5228");
-  paintFruitPyramid(ctx, 51, 494, "#7ae0a0");
+  // The crate by the left stall is a difference: green pears in A,
+  // red apples in B.
+  paintFruitPyramid(ctx, 51, 494, twin ? "#e8544e" : "#7ae0a0");
 }
 
 function paintMarketDetails(ctx, twin, rand) {

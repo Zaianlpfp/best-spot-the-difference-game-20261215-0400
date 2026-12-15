@@ -1,8 +1,9 @@
 // paint-harbour.js — Level 1: "Dawn at Gullhaven".
 // A sunrise harbour: striped lighthouse, sailboats, a row of waking
 // houses and a cat supervising the pier. Painted twice; twin B quietly
-// changes seven details (lamp colour, sail emblem, one gull, one lit
-// window, the mast pennant, a buoy and the cat).
+// changes ten details (lamp colour, sail emblem, one gull, one lit
+// window, the mast pennant, a buoy, the cat, the chimney smoke, one
+// porthole and a bunting flag).
 
 import {
   seededRandom, verticalSky, glow, disc, ellipse, polygon, strokeLine,
@@ -91,18 +92,22 @@ function paintShoreHouses(ctx, twin) {
       [house.x - 5, house.y + 2], [house.x + house.w + 5, house.y + 2],
       [house.x + house.w / 2, house.y - 26],
     ], house.roof);
-    // Chimney with a lazy curl of smoke on the middle house.
+    // Chimney on the middle house. Its lazy curl of smoke is a
+    // difference: curling in A, gone in B (the fire went out).
     if (house.x === 488) {
       ctx.fillStyle = "#6e4a52";
       ctx.fillRect(house.x + 34, house.y - 34, 9, 18);
-      ctx.strokeStyle = "rgba(255,240,225,0.75)";
-      ctx.lineWidth = 3.4;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(house.x + 38, house.y - 38);
-      ctx.bezierCurveTo(house.x + 30, house.y - 52, house.x + 48, house.y - 58, house.x + 42, house.y - 74);
-      ctx.stroke();
-      disc(ctx, house.x + 43, house.y - 78, 5, "rgba(255,240,225,0.5)");
+      if (!twin) {
+        ctx.strokeStyle = "rgba(255,240,225,0.85)";
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(house.x + 38, house.y - 38);
+        ctx.bezierCurveTo(house.x + 28, house.y - 54, house.x + 50, house.y - 60, house.x + 42, house.y - 78);
+        ctx.stroke();
+        disc(ctx, house.x + 43, house.y - 84, 6.4, "rgba(255,240,225,0.6)");
+        disc(ctx, house.x + 50, house.y - 94, 4.6, "rgba(255,240,225,0.45)");
+      }
     }
   }
   // Windows: most are waking up. One (the difference) is lit only in A.
@@ -226,8 +231,11 @@ function paintSailboat(ctx, twin) {
   ], "#7a3b4e");
   polygon(ctx, [[mastX - 76, deckY], [mastX + 88, deckY], [mastX + 84, deckY + 9], [mastX - 70, deckY + 9]], "#a8505e");
   for (let i = 0; i < 4; i++) {
-    disc(ctx, mastX - 38 + i * 30, deckY + 18, 5.5, "#ffd98a");
-    disc(ctx, mastX - 38 + i * 30, deckY + 18, 3.4, "#5e3a2c");
+    // One porthole is a difference: glowing in A, dark in B.
+    const lit = !(twin && i === 2);
+    if (lit) glow(ctx, mastX - 38 + i * 30, deckY + 18, 13, "#ffd98a", 0.5);
+    disc(ctx, mastX - 38 + i * 30, deckY + 18, 6.4, lit ? "#ffd98a" : "#2c2c4e");
+    disc(ctx, mastX - 38 + i * 30, deckY + 18, 3.8, lit ? "#8a5a28" : "#171238");
   }
   fillRoundRect(ctx, mastX - 16, deckY - 16, 34, 15, 3, "#5e3a4a");
   windowPane(ctx, mastX - 10, deckY - 13, 9, 9, true);
@@ -297,9 +305,11 @@ function paintPier(ctx, rand, twin) {
     disc(ctx, x, 400, 8, "#ffe9a3");
     polygon(ctx, [[x - 11, 396], [x + 11, 396], [x, 384]], "#33264f");
   }
-  // Bunting between the lamp posts.
+  // Bunting between the lamp posts. One flag is a difference:
+  // sea-green in A, pink in B.
   bunting(ctx, 176, 414, 404, 414, 26, 9,
-    ["#e8544e", "#ffc95e", "#2a9d8f", "#f2e8d8", "#7a5ea8"]);
+    ["#e8544e", "#ffc95e", "#2a9d8f", "#f2e8d8", "#7a5ea8"],
+    twin ? { 7: "#ff8ab0" } : null);
 
   // Crates, barrels and a lobster pot waiting for the boats.
   fillRoundRect(ctx, 252, 440, 34, 32, 3, "#a8743c");

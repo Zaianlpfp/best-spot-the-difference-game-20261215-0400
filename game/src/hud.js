@@ -97,10 +97,12 @@ export function drawTopBar(ctx, state, buttons) {
   const counterText = remaining === 0 ? "ALL FOUND!" : `${remaining} LEFT`;
   ctx.fillText(counterText, pillX + pillW / 2 - 44, 52);
   // Progress dots: gold for found, hollow for still hiding.
-  const dotsX = pillX + pillW - 118;
+  // Ten differences sit in two rows of five.
+  const perRow = Math.ceil(total / 2);
+  const dotsX = pillX + pillW - 126;
   for (let i = 0; i < total; i++) {
-    const dx = dotsX + (i % 4) * 24;
-    const dy = i < 4 ? 30 : 54;
+    const dx = dotsX + (i % perRow) * 23;
+    const dy = i < perRow ? 30 : 54;
     if (i < foundCount) {
       disc(ctx, dx, dy, 8, "#ffc95e");
       ctx.fillStyle = "#5e3a08";
@@ -166,7 +168,7 @@ export function drawFooter(ctx, state, buttons) {
   } else {
     ctx.fillStyle = "rgba(255,243,224,0.6)";
     ctx.font = `italic 16px ${FONT_DISPLAY}`;
-    ctx.fillText("Seven small weathers are hiding in each scene…",
+    ctx.fillText("Sixty differences are hiding across six painted scenes…",
       LAYOUT.width / 2, LAYOUT.footerY + 30);
   }
 
@@ -371,4 +373,32 @@ export function drawStars(ctx, cx, cy, earned, size = 26) {
     }
     ctx.restore();
   }
+}
+
+// Floating score popup where a difference was just claimed:
+// "+150" and, on a streak, the combo multiplier under it.
+export function drawComboPopup(ctx, x, y, points, combo, ageMs) {
+  const rise = Math.min(1, ageMs / 1100);
+  const alpha = ageMs < 150 ? ageMs / 150 : 1 - Math.max(0, (ageMs - 750) / 450);
+  const pop = ageMs < 220 ? 0.7 + 0.3 * (ageMs / 220) : 1;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.translate(x, y - rise * 46);
+  ctx.scale(pop, pop);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const label = combo >= 2 ? `+${points}  COMBO ×${combo}` : `+${points}`;
+  ctx.font = `bold 30px ${FONT_UI}`;
+  const w = ctx.measureText(label).width + 36;
+  glow(ctx, 0, 0, w * 0.62, "#ffc95e", 0.45);
+  fillRoundRect(ctx, -w / 2, -24, w, 48, 24, "rgba(24,17,58,0.92)");
+  ctx.strokeStyle = "#ffc95e";
+  ctx.lineWidth = 2.4;
+  roundRectPath(ctx, -w / 2, -24, w, 48, 24);
+  ctx.stroke();
+  sparkle(ctx, -w / 2 + 16, 0, 8, "#ffe9a3");
+  sparkle(ctx, w / 2 - 16, 0, 8, "#ffe9a3");
+  ctx.fillStyle = "#ffe9a3";
+  ctx.fillText(label, 0, 2);
+  ctx.restore();
 }

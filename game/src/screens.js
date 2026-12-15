@@ -7,29 +7,30 @@ import { FONT_DISPLAY, FONT_UI, LAYOUT, drawButton, drawStars, formatTime } from
 
 export function drawSceneMap(ctx, state, buttons) {
   const { scenes, thumbs, progress, totalScore, hover, time } = state;
+  const totalDiffs = scenes.reduce((sum, s) => sum + s.differences.length, 0);
   ctx.textAlign = "center";
-  glow(ctx, LAYOUT.width / 2, 86, 220, "#ffb340", 0.20);
-  disc(ctx, LAYOUT.width / 2, 66, 24, "#ffc95e");
-  ellipse(ctx, LAYOUT.width / 2, 84, 38, 15, "#e8eefc");
-  ellipse(ctx, LAYOUT.width / 2 - 24, 89, 24, 11, "#d8e2f8");
-  ellipse(ctx, LAYOUT.width / 2 + 24, 89, 24, 11, "#eef3ff");
+  glow(ctx, LAYOUT.width / 2, 52, 200, "#ffb340", 0.20);
+  disc(ctx, LAYOUT.width / 2 - 252, 46, 17, "#ffc95e");
+  ellipse(ctx, LAYOUT.width / 2 - 252, 59, 27, 11, "#e8eefc");
+  ellipse(ctx, LAYOUT.width / 2 - 269, 63, 17, 8, "#d8e2f8");
+  ellipse(ctx, LAYOUT.width / 2 - 235, 63, 17, 8, "#eef3ff");
   ctx.fillStyle = "#fff3e0";
-  ctx.font = `bold 58px ${FONT_DISPLAY}`;
-  ctx.fillText("TINY WEATHER", LAYOUT.width / 2, 158);
+  ctx.font = `bold 52px ${FONT_DISPLAY}`;
+  ctx.fillText("TINY WEATHER", LAYOUT.width / 2 + 22, 70);
   ctx.fillStyle = "#ffd98a";
   ctx.font = `italic 600 23px ${FONT_DISPLAY}`;
-  ctx.fillText("A spot-the-difference hunt in three painted scenes",
-    LAYOUT.width / 2, 192);
+  ctx.fillText(`Six painted scenes · ${totalDiffs} hidden differences · ten in every scene`,
+    LAYOUT.width / 2, 104);
   ctx.fillStyle = "rgba(255,243,224,0.8)";
-  ctx.font = `17px ${FONT_UI}`;
-  ctx.fillText("Two near-identical pictures · seven differences hiding in each · click either picture to claim a find",
-    LAYOUT.width / 2, 222);
+  ctx.font = `16px ${FONT_UI}`;
+  ctx.fillText("Two near-identical pictures side by side · click either picture to claim a find · wrong clicks cost 5 seconds",
+    LAYOUT.width / 2, 130);
 
-  const cardW = 372, cardH = 392, gap = 34;
+  const cardW = 372, cardH = 238, gap = 34, gapY = 16;
   const startX = (LAYOUT.width - (cardW * 3 + gap * 2)) / 2;
   scenes.forEach((scene, i) => {
-    const x = startX + i * (cardW + gap);
-    const y = 248;
+    const x = startX + (i % 3) * (cardW + gap);
+    const y = 148 + Math.floor(i / 3) * (cardH + gapY);
     const id = `scene-${i}`;
     const isHover = hover === id;
     const lift = isHover ? -6 : 0;
@@ -43,41 +44,51 @@ export function drawSceneMap(ctx, state, buttons) {
     ctx.lineWidth = isHover ? 3 : 1.6;
     roundRectPath(ctx, x, y + lift, cardW, cardH, 20);
     ctx.stroke();
-    // Live thumbnail of the painted scene.
+    // Live thumbnail strip of the painted scene.
     ctx.save();
-    roundRectPath(ctx, x + 12, y + lift + 12, cardW - 24, 252, 13);
+    roundRectPath(ctx, x + 12, y + lift + 10, cardW - 24, 124, 13);
     ctx.clip();
-    ctx.drawImage(thumbs[i], 0, 84, 1200, 868, x + 12, y + lift + 12, cardW - 24, 252);
+    ctx.drawImage(thumbs[i], 0, 210, 1200, 428, x + 12, y + lift + 10, cardW - 24, 124);
     ctx.restore();
     ctx.strokeStyle = "rgba(255,233,201,0.25)";
     ctx.lineWidth = 1.4;
-    roundRectPath(ctx, x + 12, y + lift + 12, cardW - 24, 252, 13);
+    roundRectPath(ctx, x + 12, y + lift + 10, cardW - 24, 124, 13);
     ctx.stroke();
+    // Difference-count badge on the thumbnail corner.
+    fillRoundRect(ctx, x + cardW - 150, y + lift + 18, 130, 26, 13, "rgba(16,11,40,0.82)");
+    ctx.strokeStyle = scene.accent;
+    ctx.lineWidth = 1.6;
+    roundRectPath(ctx, x + cardW - 150, y + lift + 18, 130, 26, 13);
+    ctx.stroke();
+    ctx.fillStyle = "#fff3e0";
+    ctx.font = `bold 13.5px ${FONT_UI}`;
+    ctx.textAlign = "center";
+    ctx.fillText(`${scene.differences.length} DIFFERENCES`, x + cardW - 85, y + lift + 36);
 
     ctx.textAlign = "left";
     ctx.fillStyle = scene.accent;
-    ctx.font = `bold 14px ${FONT_UI}`;
-    ctx.fillText(`SCENE ${i + 1} · ${scene.difficulty.toUpperCase()} · 7 DIFFERENCES`,
-      x + 22, y + lift + 296);
+    ctx.font = `bold 13px ${FONT_UI}`;
+    ctx.fillText(`SCENE ${i + 1} OF ${scenes.length} · ${scene.difficulty.toUpperCase()}`,
+      x + 22, y + lift + 156);
     ctx.fillStyle = "#fff3e0";
-    let titleSize = 25;
+    let titleSize = 24;
     ctx.font = `bold ${titleSize}px ${FONT_DISPLAY}`;
     while (ctx.measureText(scene.title).width > cardW - 44 && titleSize > 16) {
       titleSize -= 1;
       ctx.font = `bold ${titleSize}px ${FONT_DISPLAY}`;
     }
-    ctx.fillText(scene.title, x + 22, y + lift + 328);
+    ctx.fillText(scene.title, x + 22, y + lift + 184);
     ctx.fillStyle = "rgba(255,243,224,0.7)";
-    ctx.font = `italic 16px ${FONT_DISPLAY}`;
-    ctx.fillText(scene.subtitle, x + 22, y + lift + 352);
-    drawStars(ctx, x + cardW - 66, y + lift + 366, progress.stars[i] || 0, 13);
+    ctx.font = `italic 15.5px ${FONT_DISPLAY}`;
+    ctx.fillText(scene.subtitle, x + 22, y + lift + 206);
+    drawStars(ctx, x + cardW - 62, y + lift + 218, progress.stars[i] || 0, 12);
     const best = progress.best[i];
     ctx.textAlign = "left";
     ctx.fillStyle = "rgba(255,217,138,0.9)";
-    ctx.font = `600 14px ${FONT_UI}`;
+    ctx.font = `600 13.5px ${FONT_UI}`;
     ctx.fillText(best ? `Best ${best.toLocaleString("en-US")} · ${formatTime(scene.timeLimit)} on the clock`
-      : `${formatTime(scene.timeLimit)} on the clock · 3 hints`,
-      x + 22, y + lift + 376);
+      : `${formatTime(scene.timeLimit)} on the clock · 3 hints · brass lens`,
+      x + 22, y + lift + 226);
     buttons.push({ id, x, y: y + lift, w: cardW, h: cardH });
   });
 
@@ -85,12 +96,12 @@ export function drawSceneMap(ctx, state, buttons) {
   ctx.fillStyle = "rgba(255,243,224,0.75)";
   ctx.font = `16px ${FONT_UI}`;
   const cleared = progress.stars.filter((s) => s > 0).length;
-  ctx.fillText(cleared === 3
-    ? `All three scenes cleared · total best ${totalScore.toLocaleString("en-US")} · replay to chase three stars everywhere`
-    : "Pick a scene to begin · wrong clicks cost 5 seconds · finds in a row build your combo",
-    LAYOUT.width / 2, 682);
-  sparkle(ctx, 150 + 8 * Math.sin(time * 0.002), 120, 8, "#ffe9a3");
-  sparkle(ctx, 1130, 150 + 8 * Math.cos(time * 0.002), 7, "#b8ffe8");
+  ctx.fillText(cleared === scenes.length
+    ? `All ${scenes.length} scenes cleared · total best ${totalScore.toLocaleString("en-US")} · replay to chase three stars everywhere`
+    : `Pick a scene to begin (keys 1–${scenes.length}) · finds in a row build your combo · ${cleared} of ${scenes.length} scenes cleared`,
+    LAYOUT.width / 2, 684);
+  sparkle(ctx, 150 + 8 * Math.sin(time * 0.002), 84, 8, "#ffe9a3");
+  sparkle(ctx, 1130, 104 + 8 * Math.cos(time * 0.002), 7, "#b8ffe8");
 }
 
 function overlayCard(ctx, w, h) {

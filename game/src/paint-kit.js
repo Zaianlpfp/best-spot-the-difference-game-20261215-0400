@@ -187,8 +187,10 @@ export function festoonLights(ctx, x1, y1, x2, y2, sag, bulbs, palette, rand) {
   }
 }
 
-// Triangular bunting flags along a sagging rope.
-export function bunting(ctx, x1, y1, x2, y2, sag, flags, palette) {
+// Triangular bunting flags along a sagging rope. `overrides` maps a
+// flag index to a replacement colour (how one flag becomes a
+// difference between the twins).
+export function bunting(ctx, x1, y1, x2, y2, sag, flags, palette, overrides = null) {
   ctx.strokeStyle = "rgba(30,24,60,0.8)";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
@@ -204,7 +206,8 @@ export function bunting(ctx, x1, y1, x2, y2, sag, flags, palette) {
     ];
     const [ax, ay] = at(t0), [bx, by] = at(t1);
     const cx = (ax + bx) / 2, cy = (ay + by) / 2 + 17;
-    polygon(ctx, [[ax, ay], [bx, by], [cx, cy]], palette[i % palette.length]);
+    const colour = overrides && overrides[i] ? overrides[i] : palette[i % palette.length];
+    polygon(ctx, [[ax, ay], [bx, by], [cx, cy]], colour);
   }
 }
 
@@ -311,4 +314,197 @@ export function finishPainting(ctx, rand, vignette = "rgba(10,6,32,0.30)") {
     disc(ctx, rand() * STAGE_W, rand() * STAGE_H, 0.8, rand() > 0.5 ? "#ffffff" : "#120c2e");
   }
   ctx.globalAlpha = 1;
+}
+
+// ---- brushes added for the six-scene edition -----------------------
+
+// Five-pointed star (tree toppers, badges, ornaments).
+export function starShape(ctx, x, y, r, colour, rotation = -Math.PI / 2) {
+  ctx.fillStyle = colour;
+  ctx.beginPath();
+  for (let k = 0; k < 10; k++) {
+    const angle = rotation + (k * Math.PI) / 5;
+    const rad = k % 2 === 0 ? r : r * 0.46;
+    const px = x + Math.cos(angle) * rad, py = y + Math.sin(angle) * rad;
+    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// A little waiting figure: long coat, scarf, hat. `y` is the feet,
+// `s` the height scale (1 ≈ 64px tall). Options: hat style
+// ("bowler" | "top" | "bobble" | "cap"), scarf colour, flip.
+export function personFigure(ctx, x, y, s, coat, options = {}) {
+  const { hat = "bowler", hatColour = "#2b2140", scarf = null, flip = false, skin = "#f2c49b" } = options;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((flip ? -1 : 1) * s, s);
+  ellipse(ctx, 0, 1, 15, 3.4, "rgba(0,0,0,0.32)");            // shadow
+  ctx.fillStyle = "#241a3e";                                   // boots
+  ctx.fillRect(-9, -7, 7, 7);
+  ctx.fillRect(2, -7, 7, 7);
+  polygon(ctx, [[-13, -4], [13, -4], [9, -40], [-9, -40]], coat); // coat
+  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  polygon(ctx, [[-13, -4], [-4, -4], [-6, -40], [-9, -40]], "rgba(255,255,255,0.14)");
+  disc(ctx, 0, -30, 1.8, "#ffd98a");                           // buttons
+  disc(ctx, 0, -21, 1.8, "#ffd98a");
+  disc(ctx, 0, -12, 1.8, "#ffd98a");
+  ctx.strokeStyle = coat;                                      // arms
+  ctx.lineWidth = 6.4;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(-8, -36); ctx.quadraticCurveTo(-15, -24, -13, -13); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, -36); ctx.quadraticCurveTo(15, -24, 13, -13); ctx.stroke();
+  disc(ctx, -13, -12, 3.2, skin);
+  disc(ctx, 13, -12, 3.2, skin);
+  disc(ctx, 0, -48, 8.6, skin);                                // head
+  disc(ctx, 3.4, -47, 1.3, "#2b2140");                         // eye
+  ctx.strokeStyle = "rgba(120,60,50,0.8)";                     // smile
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(2.6, -43.4, 3, 0.15 * Math.PI, 0.7 * Math.PI); ctx.stroke();
+  disc(ctx, 6.4, -44.4, 2.2, "rgba(255,140,140,0.55)");        // cheek
+  if (scarf) {
+    fillRoundRect(ctx, -8, -42, 16, 6, 3, scarf);
+    polygon(ctx, [[4, -37], [10, -37], [9, -24], [3, -26]], scarf);
+  }
+  ctx.fillStyle = hatColour;
+  if (hat === "top") {
+    ctx.fillRect(-7, -72, 14, 17);
+    ellipse(ctx, 0, -55, 12.5, 3.2, hatColour);
+    ctx.fillStyle = "#e8544e";
+    ctx.fillRect(-7, -60, 14, 4.4);
+  } else if (hat === "bobble") {
+    ctx.beginPath(); ctx.arc(0, -53, 9.4, Math.PI, 0); ctx.closePath(); ctx.fill();
+    fillRoundRect(ctx, -9.6, -56, 19.2, 5, 2.4, hatColour);
+    disc(ctx, 0, -64, 4.2, "#fff3e0");
+  } else if (hat === "cap") {
+    ctx.beginPath(); ctx.arc(0, -52, 9.2, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ellipse(ctx, 8, -52, 7, 2.6, hatColour);
+  } else {                                                     // bowler
+    ctx.beginPath(); ctx.arc(0, -53, 8.6, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ellipse(ctx, 0, -53, 13, 3, hatColour);
+  }
+  ctx.restore();
+}
+
+// Plump storybook fish; `flip` swims it left, `stripe` paints a band.
+export function fishShape(ctx, x, y, s, colour, options = {}) {
+  const { flip = false, stripe = null, belly = "rgba(255,255,255,0.35)" } = options;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale((flip ? -1 : 1) * s, s);
+  polygon(ctx, [[-14, 0], [-26, -11], [-26, 11]], colour);     // tail
+  ellipse(ctx, 0, 0, 19, 11.5, colour);                        // body
+  ellipse(ctx, 2, 4.4, 14, 6, belly);
+  if (stripe) {
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(0, 0, 19, 11.5, 0, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = stripe;
+    ctx.fillRect(-3, -12, 7, 24);
+    ctx.restore();
+  }
+  polygon(ctx, [[-2, -10], [6, -16], [9, -9]], colour);        // dorsal fin
+  ellipse(ctx, 3, 3, 6.4, 3.6, hexWithAlpha(colour.startsWith("#") ? colour : "#888888", 0.75), 0.5);
+  disc(ctx, 11.5, -3, 3.1, "#ffffff");
+  disc(ctx, 12.4, -3, 1.8, "#16203e");
+  ctx.strokeStyle = "rgba(20,30,60,0.55)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(16.5, 2.4, 3.2, 0.2 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  ctx.restore();
+}
+
+// Rising bubble with a bright rim highlight.
+export function bubble(ctx, x, y, r) {
+  ctx.strokeStyle = "rgba(220,245,255,0.85)";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "rgba(190,230,255,0.14)";
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  disc(ctx, x - r * 0.36, y - r * 0.4, Math.max(1, r * 0.22), "rgba(255,255,255,0.9)");
+}
+
+// Swaying kelp strand from the seabed (`y` is the root).
+export function kelpStrand(ctx, x, y, height, colour, sway = 12) {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x + sway, y - height * 0.36, x - sway, y - height * 0.68, x + sway * 0.5, y - height);
+  ctx.stroke();
+  ctx.lineWidth = 4.4;
+  ctx.strokeStyle = hexWithAlpha(colour, 0.75);
+  ctx.beginPath();
+  ctx.moveTo(x + 6, y);
+  ctx.bezierCurveTo(x + 6 - sway * 0.7, y - height * 0.4, x + 6 + sway * 0.8, y - height * 0.72, x + 2, y - height * 0.82);
+  ctx.stroke();
+  for (let i = 1; i <= 3; i++) {
+    const t = i / 3.6;
+    ellipse(ctx, x + Math.sin(t * 5) * sway * 0.6, y - height * t, 8, 3.6, colour, t * 1.4);
+  }
+}
+
+// Branching staghorn coral with pale growing tips.
+export function coralBranch(ctx, x, y, s, colour, tip = "#ffe3ec") {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.lineCap = "round";
+  const branch = (bx, by, angle, len, width, depth) => {
+    const ex = bx + Math.cos(angle) * len, ey = by + Math.sin(angle) * len;
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+    disc(ctx, ex, ey, width * 0.52, depth === 0 ? tip : colour);
+    if (depth === 0) return;
+    branch(ex, ey, angle - 0.52, len * 0.72, width * 0.72, depth - 1);
+    branch(ex, ey, angle + 0.46, len * 0.76, width * 0.72, depth - 1);
+    if (depth > 1) branch(ex, ey, angle + 0.05, len * 0.66, width * 0.66, depth - 2);
+  };
+  branch(0, 0, -Math.PI / 2, 34, 11, 3);
+  branch(-8, 2, -Math.PI / 2 - 0.5, 26, 9, 2);
+  branch(9, 2, -Math.PI / 2 + 0.55, 24, 9, 2);
+  ctx.restore();
+}
+
+// Five-armed starfish resting on sand or snow.
+export function starfish(ctx, x, y, r, colour) {
+  ctx.save();
+  ctx.translate(x, y);
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+    ellipse(ctx, Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.52, r * 0.58, r * 0.3, colour, a);
+  }
+  disc(ctx, 0, 0, r * 0.4, colour);
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+    disc(ctx, Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, r * 0.1, "rgba(255,255,255,0.75)");
+  }
+  disc(ctx, 0, 0, r * 0.13, "rgba(255,255,255,0.8)");
+  ctx.restore();
+}
+
+// Wrapped present with ribbon and bow; `y` is the base.
+export function giftBox(ctx, x, y, w, h, box, ribbon) {
+  ctx.fillStyle = box;
+  ctx.fillRect(x - w / 2, y - h, w, h);
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.fillRect(x - w / 2, y - h, w * 0.3, h);
+  ctx.fillStyle = ribbon;
+  ctx.fillRect(x - 3.4, y - h, 6.8, h);
+  ctx.fillRect(x - w / 2 - 2, y - h - 6, w + 4, 7);
+  ellipse(ctx, x - 6, y - h - 10, 6.4, 3.8, ribbon, -0.5);
+  ellipse(ctx, x + 6, y - h - 10, 6.4, 3.8, ribbon, 0.5);
+  disc(ctx, x, y - h - 8, 3, ribbon);
+}
+
+// Victorian lamp post with a glowing globe; `y` is the base.
+export function lampPost(ctx, x, y, height, colour = "#ffe9a3") {
+  strokeLine(ctx, x, y, x, y - height, "#1d1838", 5);
+  polygon(ctx, [[x - 9, y], [x + 9, y], [x + 4.6, y - 16], [x - 4.6, y - 16]], "#241a42");
+  glow(ctx, x, y - height - 8, height * 0.42, colour, 0.6);
+  disc(ctx, x, y - height - 8, 9.5, colour);
+  disc(ctx, x - 3, y - height - 12, 3, "#ffffff");
+  polygon(ctx, [[x - 13, y - height - 13], [x + 13, y - height - 13], [x, y - height - 27]], "#241a42");
+  disc(ctx, x, y - height - 29, 2.8, "#241a42");
 }
