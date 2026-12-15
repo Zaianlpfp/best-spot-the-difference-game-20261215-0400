@@ -2,6 +2,7 @@
 
 [![make.fun bounty](https://make.fun/badge/best-spot-the-difference-game-20261215-0400.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
 [![make.fun rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Zaianlpfp/best-spot-the-difference-game-20261215-0400/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400)
+[![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/Zaianlpfp/best-spot-the-difference-game-20261215-0400/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 
 A hand-painted spot-the-difference game. Two near-identical pictures sit side
 by side; **seven differences** are hiding in each scene. Click a difference on
