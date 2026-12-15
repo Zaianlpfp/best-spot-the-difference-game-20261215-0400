@@ -1,5 +1,5 @@
-// scenes.js — the six Tiny Weather scenes and their ten hidden
-// differences each (sixty in all). Coordinates live on the 600x540
+// scenes.js — the twelve Tiny Weather scenes and their ten hidden
+// differences each (120 in all). Coordinates live on the 600x540
 // painting stage; `r` is the forgiving click radius around the
 // changed detail, and `label` is what the game whispers when you
 // find it.
@@ -10,6 +10,12 @@ import { paintObservatory } from "./paint-observatory.js";
 import { paintAquarium } from "./paint-aquarium.js";
 import { paintTrain } from "./paint-train.js";
 import { paintWinter } from "./paint-winter.js";
+import { paintBalloon } from "./paint-balloon.js";
+import { paintDesert } from "./paint-desert.js";
+import { paintJungle } from "./paint-jungle.js";
+import { paintVenice } from "./paint-venice.js";
+import { paintBakery } from "./paint-bakery.js";
+import { paintAutumn } from "./paint-autumn.js";
 
 export const SCENES = [
   {
@@ -136,6 +142,132 @@ export const SCENES = [
       { id: "skater-scarf", x: 128, y: 442, r: 30, label: "The skater's scarf turned teal" },
       { id: "gift", x: 362, y: 468, r: 30, label: "A present changed its wrapping" },
       { id: "sled", x: 58, y: 500, r: 32, label: "The sled turned blue" },
+    ],
+  },
+  {
+    id: "balloon-festival",
+    title: "The Balloon Festival",
+    subtitle: "Twelve balloons over the valley",
+    difficulty: "Sky-high",
+    timeLimit: 225,
+    paint: paintBalloon,
+    accent: "#ff9e7a",
+    differences: [
+      { id: "hero-stripe", x: 300, y: 148, r: 36, label: "The great balloon's stripe turned teal" },
+      { id: "teal-balloon", x: 110, y: 122, r: 40, label: "The blue balloon turned violet" },
+      { id: "violet-emblem", x: 478, y: 118, r: 36, label: "The moon emblem became a star" },
+      { id: "coral-balloon", x: 180, y: 268, r: 36, label: "One balloon drifted away" },
+      { id: "green-balloon", x: 440, y: 262, r: 36, label: "The green balloon turned pink" },
+      { id: "basket-flag", x: 340, y: 286, r: 28, label: "The basket pennant turned pink" },
+      { id: "tent", x: 88, y: 466, r: 32, label: "The tent stripes turned blue" },
+      { id: "cottage-window", x: 504, y: 470, r: 28, label: "A cottage window went dark" },
+      { id: "cat", x: 152, y: 482, r: 26, label: "The fairground cat wandered off" },
+      { id: "bunting-flag", x: 300, y: 488, r: 28, label: "One bunting flag turned pink" },
+    ],
+  },
+  {
+    id: "desert-oasis",
+    title: "The Desert Oasis",
+    subtitle: "A caravan rests by still water",
+    difficulty: "Mirage",
+    timeLimit: 225,
+    paint: paintDesert,
+    accent: "#f2b25c",
+    differences: [
+      { id: "moon", x: 512, y: 76, r: 36, label: "The moon turned its horns" },
+      { id: "shooting-star", x: 182, y: 100, r: 36, label: "The shooting star faded" },
+      { id: "dates", x: 138, y: 288, r: 28, label: "The dates turned unripe green" },
+      { id: "tent-flag", x: 176, y: 328, r: 26, label: "The tent pennant turned gold" },
+      { id: "camel-blanket", x: 450, y: 328, r: 36, label: "The camel's blanket turned teal" },
+      { id: "scarf", x: 222, y: 432, r: 28, label: "The traveller's scarf turned teal" },
+      { id: "lantern", x: 384, y: 416, r: 30, label: "The camp lantern turned rose" },
+      { id: "amphora", x: 66, y: 472, r: 30, label: "The amphora turned turquoise" },
+      { id: "fennec", x: 548, y: 498, r: 34, label: "The fennec fox slipped away" },
+      { id: "lily-flower", x: 330, y: 506, r: 28, label: "The pond flower turned white" },
+    ],
+  },
+  {
+    id: "jungle-temple",
+    title: "The Jungle Temple",
+    subtitle: "Stone steps, toucans and a waterfall",
+    difficulty: "Overgrown",
+    timeLimit: 210,
+    paint: paintJungle,
+    accent: "#5ee0a0",
+    differences: [
+      { id: "temple-gem", x: 300, y: 88, r: 32, label: "The temple gem turned ruby" },
+      { id: "toucan-beak", x: 160, y: 168, r: 34, label: "The toucan's beak turned pink" },
+      { id: "monkey", x: 452, y: 176, r: 40, label: "The monkey swung away" },
+      { id: "fruit", x: 394, y: 224, r: 32, label: "The hanging fruit turned gold" },
+      { id: "butterfly", x: 196, y: 262, r: 30, label: "The butterfly turned orange" },
+      { id: "idol-eyes", x: 92, y: 354, r: 30, label: "The idol fell asleep" },
+      { id: "rainbow", x: 420, y: 382, r: 40, label: "A rainbow rose in the mist" },
+      { id: "doorway", x: 300, y: 422, r: 34, label: "The doorway glow turned teal" },
+      { id: "frog", x: 150, y: 498, r: 30, label: "The frog hopped away" },
+      { id: "great-flower", x: 516, y: 500, r: 36, label: "The great flower turned violet" },
+    ],
+  },
+  {
+    id: "venice-dusk",
+    title: "Venice at Dusk",
+    subtitle: "Gondolas, bridges and lamplight",
+    difficulty: "Serenade",
+    timeLimit: 225,
+    paint: paintVenice,
+    accent: "#ff8ab0",
+    differences: [
+      { id: "moon", x: 88, y: 76, r: 32, label: "The moon turned its horns" },
+      { id: "window", x: 519, y: 210, r: 28, label: "A tall window went dark" },
+      { id: "laundry-shirt", x: 300, y: 222, r: 28, label: "The white shirt turned rose" },
+      { id: "geraniums", x: 553, y: 272, r: 28, label: "The geraniums turned violet" },
+      { id: "bridge-lamp", x: 300, y: 282, r: 26, label: "The bridge lamp turned rose" },
+      { id: "cafe-awning", x: 79, y: 344, r: 34, label: "The café awning turned teal" },
+      { id: "bridge-cat", x: 392, y: 362, r: 28, label: "The bridge cat wandered off" },
+      { id: "ribbon", x: 204, y: 394, r: 28, label: "The gondolier's ribbon turned teal" },
+      { id: "gondola-lantern", x: 426, y: 444, r: 30, label: "The gondola lantern turned teal" },
+      { id: "rowboat", x: 118, y: 484, r: 36, label: "The little rowboat turned red" },
+    ],
+  },
+  {
+    id: "little-bakery",
+    title: "The Little Bakery",
+    subtitle: "Warm bread and a sleeping cat",
+    difficulty: "Cosy",
+    timeLimit: 210,
+    paint: paintBakery,
+    accent: "#ffb98a",
+    differences: [
+      { id: "lamp-shade", x: 300, y: 72, r: 32, label: "The middle lamp turned rose" },
+      { id: "window-moon", x: 86, y: 132, r: 34, label: "The moon became a star" },
+      { id: "chalkboard", x: 462, y: 196, r: 30, label: "The chalk croissant became a cupcake" },
+      { id: "bunting-flag", x: 300, y: 198, r: 26, label: "One bunting flag turned pink" },
+      { id: "jam-jar", x: 496, y: 266, r: 25, label: "The strawberry jam turned green" },
+      { id: "hat-ribbon", x: 150, y: 338, r: 22, label: "The baker's hat ribbon turned teal" },
+      { id: "cupcake-cherry", x: 124, y: 380, r: 22, label: "A cupcake lost its cherry" },
+      { id: "cake-icing", x: 318, y: 378, r: 36, label: "The cake icing turned teal" },
+      { id: "cat-bow", x: 391, y: 402, r: 26, label: "The cat's bow turned pink" },
+      { id: "oven-flames", x: 530, y: 470, r: 36, label: "The oven flames turned blue" },
+    ],
+  },
+  {
+    id: "autumn-camp",
+    title: "The Autumn Camp",
+    subtitle: "A campfire under falling leaves",
+    difficulty: "Ember",
+    timeLimit: 195,
+    paint: paintAutumn,
+    accent: "#f28c4e",
+    differences: [
+      { id: "moon", x: 96, y: 78, r: 30, label: "The moon turned its horns" },
+      { id: "owl-eyes", x: 470, y: 171, r: 28, label: "The owl fell asleep" },
+      { id: "canopy-blob", x: 30, y: 238, r: 36, label: "One bough turned to gold" },
+      { id: "lantern", x: 300, y: 282, r: 34, label: "The paper lantern turned teal" },
+      { id: "tent-flag", x: 209, y: 332, r: 28, label: "The tent flag turned gold" },
+      { id: "fox-scarf", x: 510, y: 458, r: 30, label: "The fox's scarf turned rose" },
+      { id: "guitar", x: 234, y: 468, r: 30, label: "The guitar turned teal" },
+      { id: "kettle", x: 418, y: 478, r: 28, label: "The kettle turned blue" },
+      { id: "mushroom", x: 556, y: 498, r: 30, label: "The toadstool turned violet" },
+      { id: "pumpkin", x: 64, y: 502, r: 34, label: "The pumpkin's grin went dark" },
     ],
   },
 ];

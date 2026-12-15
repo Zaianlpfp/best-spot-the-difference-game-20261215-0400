@@ -66,7 +66,7 @@ export function drawButton(ctx, buttons, id, x, y, w, h, label, options = {}) {
 
 export function drawTopBar(ctx, state, buttons) {
   const { scene, remaining, total, foundCount, timeLeft, timeLimit, score,
-    hintsLeft, lensOn, muted, hover } = state;
+    hintsLeft, lensOn, muted, hover, zen } = state;
 
   // Logo: a tiny sun peeking over a cloud.
   glow(ctx, 52, 34, 30, "#ffb340", 0.55);
@@ -118,18 +118,19 @@ export function drawTopBar(ctx, state, buttons) {
     }
   }
 
-  // Timer and score, right-aligned stack.
-  const urgent = timeLeft <= 30;
+  // Timer and score, right-aligned stack. Zen mode swaps the clock
+  // for a calm infinity.
+  const urgent = !zen && timeLeft <= 30;
   ctx.textAlign = "right";
-  ctx.fillStyle = urgent ? "#ff8a7a" : "#fff3e0";
+  ctx.fillStyle = zen ? "#7ae0c8" : urgent ? "#ff8a7a" : "#fff3e0";
   ctx.font = `bold 30px ${FONT_UI}`;
-  ctx.fillText(`◷ ${formatTime(timeLeft)}`, 1078, 40);
+  ctx.fillText(zen ? "☯ ZEN ∞" : `◷ ${formatTime(timeLeft)}`, 1078, 40);
   ctx.fillStyle = "#ffd98a";
   ctx.font = `bold 21px ${FONT_UI}`;
   ctx.fillText(`★ ${score.toLocaleString("en-US")}`, 1078, 66);
   // Time bar under the clock.
   fillRoundRect(ctx, 928, 46, 150, 6, 3, "rgba(255,243,224,0.18)");
-  const frac = Math.max(0, Math.min(1, timeLeft / timeLimit));
+  const frac = zen ? 1 : Math.max(0, Math.min(1, timeLeft / timeLimit));
   fillRoundRect(ctx, 928, 46, 150 * frac, 6, 3, urgent ? "#ff6e5e" : "#7ae0c8");
 
   // Icon buttons in the far corner.
@@ -144,7 +145,7 @@ export function drawTopBar(ctx, state, buttons) {
 }
 
 export function drawFooter(ctx, state, buttons) {
-  const { sceneIndex, sceneCount, foundCount, total, combo, message, hover } = state;
+  const { sceneIndex, sceneCount, foundCount, total, combo, message, hover, zen } = state;
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = "rgba(255,243,224,0.85)";
@@ -152,7 +153,9 @@ export function drawFooter(ctx, state, buttons) {
   ctx.fillText("Click a difference on either picture", 26, LAYOUT.footerY + 24);
   ctx.fillStyle = "rgba(255,243,224,0.55)";
   ctx.font = `14px ${FONT_UI}`;
-  ctx.fillText("H hint · L lens · M mute · P pause · ←→↑↓ + Enter crosshair · wrong click −5s",
+  ctx.fillText(zen
+    ? "H hint · L lens · M mute · P pause · Z zen off · ←→↑↓ + Enter crosshair · no penalties"
+    : "H hint · L lens · M mute · P pause · Z zen mode · ←→↑↓ + Enter crosshair · wrong click −5s",
     26, LAYOUT.footerY + 48);
 
   // Centre: the game's whisper (what you just found) or the combo.
@@ -168,7 +171,7 @@ export function drawFooter(ctx, state, buttons) {
   } else {
     ctx.fillStyle = "rgba(255,243,224,0.6)";
     ctx.font = `italic 16px ${FONT_DISPLAY}`;
-    ctx.fillText("Sixty differences are hiding across six painted scenes…",
+    ctx.fillText("120 differences are hiding across twelve painted scenes…",
       LAYOUT.width / 2, LAYOUT.footerY + 30);
   }
 

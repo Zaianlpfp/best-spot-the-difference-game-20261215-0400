@@ -1,4 +1,4 @@
-// main.ts — hands Tiny Weather (6 scenes, 60 hidden differences) in.
+// main.ts — hands Tiny Weather (12 scenes, 120 hidden differences, Zen mode) in.
 // Copies game/ and screenshots/ from this repository to /output (or
 // MAKEFUN_OUTPUT_DIR outside the grader) and writes dossier.json with
 // the kit's buildDossier, held to this bounty's caps. Deterministic:
@@ -27,4 +27,4 @@ const dossier = buildDossier(repoRoot, {
 });
 writeFileSync(join(outputDir, "dossier.json"), dossier);
 
-console.log(`Tiny Weather (6 scenes, 60 differences) handed in: game/, screenshots/ and dossier.json (${dossier.length} bytes) -> ${outputDir}`);
+console.log(`Tiny Weather (12 scenes, 120 differences + Zen mode) handed in: game/, screenshots/ and dossier.json (${dossier.length} bytes) -> ${outputDir}`);

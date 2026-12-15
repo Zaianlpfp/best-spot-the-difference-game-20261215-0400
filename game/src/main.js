@@ -1,9 +1,10 @@
 // main.js — Tiny Weather game engine.
 // Two painted twins side by side; click a difference on either one.
-// Six scenes, ten finds clear each scene — sixty differences in all.
+// Twelve scenes, ten finds clear each scene — 120 differences in all.
 // Combos reward a hot streak, wrong clicks cost five seconds, three
 // hints ring the neighbourhood of a hiding difference, and a brass
-// lens magnifies wherever the mouse roams.
+// lens magnifies wherever the mouse roams. Zen mode (Z) drops the
+// clock and every penalty for a slow, cosy hunt.
 
 import { SCENES, differenceAt } from "./scenes.js";
 import { TinyWeatherAudio } from "./audio.js";
@@ -34,6 +35,7 @@ class TinyWeatherGame {
     this.crosshair = { panel: "A", x: 300, y: 270, visible: false };
     this.lensOn = true;
     this.muted = false;
+    this.zen = false;              // no clock, no penalties
     this.animTime = 0;
     this.lastFrame = null;
     this.frozen = false;           // screenshot states hold the clock
@@ -118,12 +120,16 @@ class TinyWeatherGame {
     if (already) return "already";
     this.wrongClicks += 1;
     this.combo = 0;
-    this.timeLeft = Math.max(0, this.timeLeft - WRONG_TIME_PENALTY);
-    this.score = Math.max(0, this.score - 25);
+    if (!this.zen) {
+      this.timeLeft = Math.max(0, this.timeLeft - WRONG_TIME_PENALTY);
+      this.score = Math.max(0, this.score - 25);
+    }
     this.wrongMarks.push({ panel, x: stageX, y: stageY, bornAt: this.animTime });
     this.shakeUntil = this.animTime + 320;
     this.audio.wrong();
-    this.say(`Not there — minus ${WRONG_TIME_PENALTY} seconds.`, 1.8);
+    this.say(this.zen
+      ? "Not there — zen mode, no penalty."
+      : `Not there — minus ${WRONG_TIME_PENALTY} seconds.`, 1.8);
     if (this.timeLeft <= 0) this.lose();
     return "wrong";
   }
@@ -157,7 +163,7 @@ class TinyWeatherGame {
 
   scheduleWin() {
     this.winAt = this.animTime + 950;
-    this.score += Math.round(this.timeLeft) * 5;   // daylight bonus
+    if (!this.zen) this.score += Math.round(this.timeLeft) * 5;  // daylight bonus
     const slips = this.wrongClicks + this.hintsUsed * 2;
     this.starsEarned = slips <= 3 ? 3 : slips <= 7 ? 2 : 1;
     const i = this.sceneIndex;
@@ -181,6 +187,14 @@ class TinyWeatherGame {
       this.audio.unlock();
       this.audio.startMusic();
     }
+  }
+
+  toggleZen() {
+    this.zen = !this.zen;
+    this.audio.unlock();
+    this.say(this.zen
+      ? "Zen mode on — no clock, no penalties."
+      : "Zen mode off — the clock is ticking.", 2.6);
   }
 
   toggleMute() {
@@ -254,6 +268,7 @@ class TinyWeatherGame {
     else if (id === "restart") this.startScene(this.sceneIndex);
     else if (id === "map") this.goToMap();
     else if (id === "next") this.startScene(Math.min(this.sceneIndex + 1, SCENES.length - 1));
+    else if (id === "zen") this.toggleZen();
   }
 
   handleKey(event) {
@@ -262,8 +277,11 @@ class TinyWeatherGame {
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "tab"].includes(key)) {
       event.preventDefault();
     }
+    if (key === "z") { this.toggleZen(); return; }
     if (this.screen === "map") {
-      const index = Number(key) - 1;
+      // Keys 1-9 pick scenes 1-9; 0, - and = pick 10, 11 and 12.
+      const index = key === "0" ? 9 : key === "-" ? 10 : key === "=" ? 11
+        : Number(key) - 1;
       if (index >= 0 && index < SCENES.length) this.startScene(index);
       return;
     }
@@ -304,33 +322,37 @@ class TinyWeatherGame {
       Object.assign(this, fields);
     };
     if (shot === "1") {
-      // Cover: the aquarium mid-hunt, four found, six still hiding.
-      stage(3, ["turtle", "jellyfish", "gem", "clam"], {
+      // Cover: the balloon festival mid-hunt, four found, six hiding.
+      stage(6, ["hero-stripe", "teal-balloon", "coral-balloon", "tent"], {
         score: 1850, combo: 4, timeLeft: 176, hintsLeft: 3,
       });
       this.popups = [{ x: LAYOUT.width / 2, y: LAYOUT.panelY + 42,
         points: 175, combo: 4, bornAt: this.animTime - 350 }];
-      this.say("The ruby became an emerald  +175", 60);
+      this.say("The great balloon's stripe turned teal  +175", 60);
     } else if (shot === "2") {
-      // The brass lens over the Midnight Express carriage.
-      stage(4, ["clock", "emblem", "balloon"], {
+      // The brass lens over the desert caravan.
+      stage(7, ["moon", "tent-flag", "lantern"], {
         score: 1620, combo: 3, timeLeft: 158, hintsLeft: 2, hintsUsed: 1,
       });
-      this.mouse = { x: LAYOUT.panelAX + 438, y: LAYOUT.panelY + 322, inside: true };
-      this.say("The child's balloon turned blue  +150", 60);
+      this.mouse = { x: LAYOUT.panelAX + 336, y: LAYOUT.panelY + 414, inside: true };
+      this.say("The camp lantern turned rose  +150", 60);
     } else if (shot === "3") {
-      // Winter fair: a hint ring plus a combo popup.
-      stage(5, ["topper", "bauble", "gift"], {
+      // Autumn camp: a hint ring plus a combo popup.
+      stage(11, ["lantern", "tent-flag", "pumpkin"], {
         score: 1740, combo: 3, timeLeft: 141, hintsLeft: 2, hintsUsed: 1,
       });
-      const diff = this.scene.differences.find((d) => d.id === "snowman-scarf");
+      const diff = this.scene.differences.find((d) => d.id === "fox-scarf");
       this.hintTarget = { diff, bornAt: this.animTime - 900 };
       this.popups = [{ x: LAYOUT.width / 2, y: LAYOUT.panelY + 42,
         points: 150, combo: 3, bornAt: this.animTime - 350 }];
       this.say("A hint rings the neighbourhood…", 60);
     } else if (shot === "4") {
       this.screen = "map";
-      this.progress = { stars: [3, 2, 3, 2, 0, 0], best: [2210, 1980, 2340, 1870, 0, 0] };
+      this.zen = true;
+      this.progress = {
+        stars: [3, 2, 3, 2, 3, 2, 3, 0, 0, 0, 0, 0],
+        best: [2210, 1980, 2340, 1870, 2120, 1950, 2280, 0, 0, 0, 0, 0],
+      };
     } else if (shot.startsWith("scene-")) {
       // Any scene staged mid-hunt (used to proof every painting).
       const index = Math.max(0, Math.min(SCENES.length - 1, Number(shot.slice(6)) - 1));
@@ -354,7 +376,7 @@ class TinyWeatherGame {
   }
 
   update(dtSeconds) {
-    if (this.screen === "playing" && !this.winAt) {
+    if (this.screen === "playing" && !this.winAt && !this.zen) {
       this.timeLeft -= dtSeconds;
       const whole = Math.ceil(this.timeLeft);
       if (whole <= 10 && whole > 0 && whole !== this.lastTickSecond) {
@@ -393,6 +415,7 @@ class TinyWeatherGame {
         totalScore: this.progress.best.reduce((a, b) => a + (b || 0), 0),
         hover: this.hover,
         time: this.animTime,
+        zen: this.zen,
       }, this.buttons);
       return;
     }
@@ -404,7 +427,7 @@ class TinyWeatherGame {
         scene: this.scene, stars: this.starsEarned, score: this.score,
         timeLeft: this.timeLeft, wrongClicks: this.wrongClicks,
         hintsUsed: this.hintsUsed, isLast: this.sceneIndex === SCENES.length - 1,
-        hover: this.hover, time: this.animTime,
+        hover: this.hover, time: this.animTime, zen: this.zen,
       }, this.buttons);
     } else if (this.screen === "lost") {
       drawLoseOverlay(ctx, {
@@ -422,7 +445,7 @@ class TinyWeatherGame {
       total: this.scene.differences.length, foundCount: this.foundCount,
       timeLeft: this.timeLeft, timeLimit: this.scene.timeLimit,
       score: this.score, hintsLeft: this.hintsLeft, lensOn: this.lensOn,
-      muted: this.muted, hover: this.hover,
+      muted: this.muted, hover: this.hover, zen: this.zen,
     }, this.buttons);
 
     ctx.save();
@@ -468,6 +491,7 @@ class TinyWeatherGame {
       sceneIndex: this.sceneIndex, sceneCount: SCENES.length,
       foundCount: this.foundCount, total: this.scene.differences.length,
       combo: this.combo, message: this.message, hover: this.hover,
+      zen: this.zen,
     }, this.buttons);
   }
 
