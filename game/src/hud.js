@@ -1,6 +1,7 @@
 // hud.js — everything around the two pictures: the top bar with the
-// big "how many are left" counter, progress dots, timer and score,
-// the footer hints, found markers, the hint ring and the brass lens.
+// big "how many are left" counter, twelve progress dots, the mode
+// clock (Classic, Zen, Lightning or the Grand Tour) and score, the
+// footer hints, found markers, the hint ring and the brass lens.
 // The pictures stay dominant; the furniture hugs the edges.
 
 import { disc, ellipse, fillRoundRect, glow, roundRectPath, sparkle, strokeLine } from "./paint-kit.js";
@@ -66,7 +67,8 @@ export function drawButton(ctx, buttons, id, x, y, w, h, label, options = {}) {
 
 export function drawTopBar(ctx, state, buttons) {
   const { scene, remaining, total, foundCount, timeLeft, timeLimit, score,
-    hintsLeft, lensOn, muted, hover, zen } = state;
+    hintsLeft, lensOn, muted, hover, mode } = state;
+  const zen = mode === "zen";
 
   // Logo: a tiny sun peeking over a cloud.
   glow(ctx, 52, 34, 30, "#ffb340", 0.55);
@@ -97,34 +99,40 @@ export function drawTopBar(ctx, state, buttons) {
   const counterText = remaining === 0 ? "ALL FOUND!" : `${remaining} LEFT`;
   ctx.fillText(counterText, pillX + pillW / 2 - 44, 52);
   // Progress dots: gold for found, hollow for still hiding.
-  // Ten differences sit in two rows of five.
+  // Twelve differences sit in two rows of six.
   const perRow = Math.ceil(total / 2);
-  const dotsX = pillX + pillW - 126;
+  const dotsX = pillX + pillW - 122;
   for (let i = 0; i < total; i++) {
-    const dx = dotsX + (i % perRow) * 23;
+    const dx = dotsX + (i % perRow) * 20;
     const dy = i < perRow ? 30 : 54;
     if (i < foundCount) {
-      disc(ctx, dx, dy, 8, "#ffc95e");
+      disc(ctx, dx, dy, 7.2, "#ffc95e");
       ctx.fillStyle = "#5e3a08";
-      ctx.font = `bold 10px ${FONT_UI}`;
-      ctx.fillText("✓", dx, dy + 3.5);
+      ctx.font = `bold 9px ${FONT_UI}`;
+      ctx.fillText("✓", dx, dy + 3.2);
     } else {
       ctx.strokeStyle = "rgba(255,243,224,0.75)";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(dx, dy, 8, 0, Math.PI * 2);
+      ctx.arc(dx, dy, 7.2, 0, Math.PI * 2);
       ctx.stroke();
-      disc(ctx, dx, dy, 2.4, "rgba(255,243,224,0.8)");
+      disc(ctx, dx, dy, 2.2, "rgba(255,243,224,0.8)");
     }
   }
 
-  // Timer and score, right-aligned stack. Zen mode swaps the clock
-  // for a calm infinity.
+  // Timer and score, right-aligned stack. Each mode wears its own
+  // clock: Zen a calm infinity, Lightning a bolt, the Grand Tour
+  // a star, Classic the plain clock face.
   const urgent = !zen && timeLeft <= 30;
   ctx.textAlign = "right";
-  ctx.fillStyle = zen ? "#7ae0c8" : urgent ? "#ff8a7a" : "#fff3e0";
+  ctx.fillStyle = zen ? "#7ae0c8" : urgent ? "#ff8a7a"
+    : mode === "lightning" ? "#ffe97a" : "#fff3e0";
   ctx.font = `bold 30px ${FONT_UI}`;
-  ctx.fillText(zen ? "☯ ZEN ∞" : `◷ ${formatTime(timeLeft)}`, 1078, 40);
+  const clockText = zen ? "☯ ZEN ∞"
+    : mode === "lightning" ? `⚡ ${formatTime(timeLeft)}`
+    : mode === "grand" ? `★ ${formatTime(timeLeft)}`
+    : `◷ ${formatTime(timeLeft)}`;
+  ctx.fillText(clockText, 1078, 40);
   ctx.fillStyle = "#ffd98a";
   ctx.font = `bold 21px ${FONT_UI}`;
   ctx.fillText(`★ ${score.toLocaleString("en-US")}`, 1078, 66);
@@ -145,7 +153,8 @@ export function drawTopBar(ctx, state, buttons) {
 }
 
 export function drawFooter(ctx, state, buttons) {
-  const { sceneIndex, sceneCount, foundCount, total, combo, message, hover, zen } = state;
+  const { sceneIndex, sceneCount, foundCount, total, combo, message, hover, mode } = state;
+  const zen = mode === "zen";
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = "rgba(255,243,224,0.85)";
@@ -154,8 +163,12 @@ export function drawFooter(ctx, state, buttons) {
   ctx.fillStyle = "rgba(255,243,224,0.55)";
   ctx.font = `14px ${FONT_UI}`;
   ctx.fillText(zen
-    ? "H hint · L lens · M mute · P pause · Z zen off · ←→↑↓ + Enter crosshair · no penalties"
-    : "H hint · L lens · M mute · P pause · Z zen mode · ←→↑↓ + Enter crosshair · wrong click −5s",
+    ? "H hint · L lens · M mute · P pause · Z classic · ←→↑↓ + Enter crosshair · no penalties"
+    : mode === "lightning"
+      ? "⚡ Lightning: +4s per find, double points · H hint · L lens · M mute · P pause · wrong click −5s"
+      : mode === "grand"
+        ? "★ Grand Tour: one clock for all 24 scenes · H hint · L lens · M mute · P pause · wrong click −5s"
+        : "H hint · L lens · M mute · P pause · Z zen mode · ←→↑↓ + Enter crosshair · wrong click −5s",
     26, LAYOUT.footerY + 48);
 
   // Centre: the game's whisper (what you just found) or the combo.
@@ -171,7 +184,7 @@ export function drawFooter(ctx, state, buttons) {
   } else {
     ctx.fillStyle = "rgba(255,243,224,0.6)";
     ctx.font = `italic 16px ${FONT_DISPLAY}`;
-    ctx.fillText("120 differences are hiding across twelve painted scenes…",
+    ctx.fillText("288 differences are hiding across twenty-four painted scenes…",
       LAYOUT.width / 2, LAYOUT.footerY + 30);
   }
 
@@ -180,7 +193,7 @@ export function drawFooter(ctx, state, buttons) {
   ctx.font = `600 16px ${FONT_UI}`;
   ctx.fillText(`Scene ${sceneIndex + 1} of ${sceneCount} · Found ${foundCount}/${total}`,
     1090, LAYOUT.footerY + 24);
-  drawButton(ctx, buttons, "map", 1106, LAYOUT.footerY + 2, 70, 32, "Map", { hover, fontSize: 14 });
+  drawButton(ctx, buttons, "map", 1106, LAYOUT.footerY + 2, 70, 32, "Atlas", { hover, fontSize: 14 });
   drawButton(ctx, buttons, "restart", 1184, LAYOUT.footerY + 2, 72, 32, "Again", { hover, fontSize: 14 });
 }
 
