@@ -1,0 +1,51 @@
+/* Tiny Weather — page frame. The game itself is painted on the canvas. */
+:root {
+  --ink: #14102e;
+  --paper: #fff6e8;
+  --accent: #ffb340;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1100px 620px at 18% -10%, #3b2a6e 0%, transparent 60%),
+    radial-gradient(900px 560px at 88% 110%, #0d4a56 0%, transparent 55%),
+    linear-gradient(160deg, #171233 0%, #0d0a24 58%, #081a26 100%);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: var(--paper);
+}
+#stage-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#stage {
+  width: min(1280px, 100vw, calc(100vh * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 246, 232, 0.14),
+    0 0 90px rgba(255, 179, 64, 0.10);
+  cursor: crosshair;
+  outline: none;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#stage:focus-visible {
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 3px var(--accent),
+    0 0 90px rgba(255, 179, 64, 0.18);
+}
+#fallback {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
